@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wszystkiego Najlepszego Sebastian!</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #ff3e81; 
+            --bg-dark: #0f0f0f;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            margin: 0; padding: 0;
+            background: #0f0f0f;
+            color: #fff;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 9999; background: #0f0f0f;
+            flex-direction: column;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .hidden { display: none !important; }
+
+        .btn-style {
+            padding: 20px 40px;
+            font-size: 1.5rem;
+            background: var(--primary-color);
+            color: white; border: none; border-radius: 50px;
+            cursor: pointer; box-shadow: 0 0 20px var(--primary-color);
+            font-weight: bold; text-transform: uppercase;
+            z-index: 10001;
+            transition: transform 0.2s;
+        }
+
+        .btn-style:hover { transform: scale(1.05); }
+
+        /* ANIMACJA TEKSTU PRZYJAŹNI */
+        .fade-in-text {
+            font-size: 2rem;
+            max-width: 600px;
+            line-height: 1.5;
+            animation: fadeInSimple 2s ease-in;
+            margin-bottom: 30px;
+        }
+        .text-name-ur{
+            font-size: 1.4rem;
+            margin: 1em 0 2em;
+            text-align: center;
+        }
+
+        @keyframes fadeInSimple {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* LATAJĄCE NAPISY */
+       .floating-text {
+    position: absolute;
+    font-size: clamp(1.5rem, 6vw, 2.5rem); /* Nieco większe, bo są w centrum */
+    font-weight: bold;
+    color: var(--primary-color);
+    opacity: 0;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translate(-50%, -50%); /* Kluczowe dla centrowania */
+    animation: fadeInOut 2s ease-in-out forwards;
+    z-index: 10002;
+    text-shadow: 0 0 15px rgba(0,0,0,0.8);
+    text-align: center;
+}
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.1); }
+            100% { opacity: 0; transform: scale(1.2); }
+        }
+
+        /* TWOJA STRONA */
+        .container {
+            display: none;
+            width: 90%; max-width: 500px;
+            padding: 40px 0; text-align: center;
+        }
+
+        .crazy-shake {
+            display: block !important;
+            animation: shakeRotate 0.2s infinite ease-in-out;
+        }
+        .text-ur{
+            font-size: 1.6rem;
+            margin: 1em 0 1.5em;
+        }
+        @keyframes shakeRotate {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(5px, 5px) rotate(2deg); }
+            50% { transform: translate(-5px, 0px) rotate(-2deg); }
+            75% { transform: translate(5px, -5px) rotate(1deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+
+        h1 { font-size: clamp(2rem, 8vw, 3rem); background: linear-gradient(45deg, #fff, var(--primary-color)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        h2 { font-size: 1.1rem; color: #ccc; background: var(--glass); padding: 20px; border-radius: 15px; margin-bottom: 40px; }
+        .section-title { font-size: 2.5rem; margin: 1.5em 0 1em; color: var(--primary-color); text-transform: uppercase; }
+        .card { background: var(--glass); border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin: 20px 0 40px; backdrop-filter: blur(10px); }
+        video, img { width: 100%; display: block; border-radius: 15px; }
+        .friend-box { margin-bottom: 80px; }
+        .friend-name { font-size: 1.8rem; margin-bottom: 15px; font-weight: bold; }
+        span { color: var(--primary-color); text-transform: uppercase; }
+    </style>
+</head>
+<body>
+    <div id="screen1" class="screen">
+            <p class="text-ur"> <span>Witaj!</span> PIJMUCHAJAJARATE</p>
+        <button id="btn-start" class="btn-style"> Klikaj gejusie 🎁</button>
+    </div>
+
+    <div id="screen2" class="screen hidden">
+        <h1 style="font-size: 3rem; z-index: 10001;">POMYŚL ŻYCZENIE... 🎂</h1>
+        <div id="floating-container" style="position: absolute; width: 100%; height: 100%;"></div>
+    </div>
+
+    <div id="screen3" class="screen hidden">
+        <div class="fade-in-text">
+             🥂<br>
+            Cieszymy się, że mamy takiego <br> <span>przyjaciela</span> <br> <span>kolege</span> <br> <span>znajomego</span> <br> <span> Brata</span> <br> <span> i Gejuska małego</span>  <br> jak Ty. 
+           <br>
+            <span>Baw się dobrze 👊</span>
+        </div>
+        <button id="btn-final-gift" class="btn-style"> Odbierz prezent 🎁</button>
+    </div>
+
+    <div class="container" id="main-content">
+        <h1>Wszystkiego Najlepszego Sebastian!</h1>
+        <h2>"Zdrowia, kasy i mniej pedałowania na co dzień! Sto lat dla takiego kozaka jak ty. Zmieniaj się zawsze!"</h2>
+        
+        <div class="section-title">Wiadomość od Torresa</div>
+        <div class="card">
+            <video controls playsinline poster="./att.42hHgTptkQ2etezA2-VKNGSybmO4GuVa4EZqtl1sEko.JPG">
+                <source src="./AQMre-zkYkhSJ5Z-A2uf-L8BjDeLbVt5QN4YyuCX6RhrPrckXniaDijshSdgMwn7whYJF_YRElcl4SRw3LuvOw65zQSru5IGvaRVha-nNw.mp4" type="video/mp4">
+            </video>
+        </div>
+
+        <div class="friend-box">
+            <div class="friend-name">Pozdro od <span>Dawida</span></div>
+            <p class="text-name-ur">"Wybaczam Ci oszustwo z zegarkiem  Ben Ten 10"</p>
+            <img src="./IMG_3255.jpeg">
+        </div>
+        <div class="friend-box">
+            <div class="friend-name">Pozdro od <span>Jakuba</span></div>
+             <p class="text-name-ur">"Nie życzę Ci nic - nie chce mi się"</p>
+            <img src="./IMG_0227.JPG">
+        </div>
+        <div class="friend-box">
+            <div class="friend-name">Pozdro od <span>Adriana</span></div>
+            <p class="text-name-ur"> "Życzę Ci wszystkiego najlepszego!"</p>
+            <img src="./IMG_6003.jpeg">
+        </div>
+        <div class="friend-box">
+            <div class="friend-name">Pozdrowienka od <span>Kini</span></div>
+             <p class="text-name-ur"> " 100 lat Seba! Życzę Ci wszystkiego najlepszego, Spełnienia marzeń, Szczęścia, Osiągnięcia wszystkich celów, Wytrwałości i wszystkiego co sobie wymarzysz. <br> <span>całuski!</span>"</p>
+            <img src="./b4961cd9-8cdc-4c6d-831c-310e793b1a92.jpg">
+        </div>
+
+             <p style="margin-top: 50px; opacity: 0.5;">© 2026 Pedalskie Urodziny - Sebastian Urbaniak lat 24</p>
+    </div>
+
+    <script>
+        const s1 = document.getElementById('screen1');
+        const s2 = document.getElementById('screen2');
+        const s3 = document.getElementById('screen3');
+        const btnStart = document.getElementById('btn-start');
+        const btnFinalGift = document.getElementById('btn-final-gift');
+        const content = document.getElementById('main-content');
+        const floatContainer = document.getElementById('floating-container');
+
+        const phrases = ["Ogromnego kutasa!", "Płynnego Wzwodu do 80-tki!", "Upojnego życia seksualnego!", "Gejowski seks", "SEX", "Dick", "Ogromny kutas", "Lubrykant", "Sex z jeleniem", "SEKS PEdalski"];
+function createFloatingText(i) {
+    const span = document.createElement('span');
+    span.className = 'floating-text';
+    span.innerText = phrases[i % phrases.length];
+    
+    // X (lewo-prawo): Zakres od 15% do 45% szerokości ekranu (czyli lewa strona)
+    const randomX = Math.floor(Math.random() * 30) + 15; 
+    
+    // Y (góra-dół): Zostawiamy w okolicach środka (35% - 65%), żeby nie uciekło pod sufit
+    const randomY = Math.floor(Math.random() * 30) + 35;
+    
+    span.style.left = randomX + "%";
+    span.style.top = randomY + "%";
+    
+    floatContainer.appendChild(span);
+    
+    setTimeout(() => span.remove(), 2000);
+}
+
+// Reszta kodu pozostaje bez zmian
+btnStart.addEventListener('click', () => {
+    s1.classList.add('hidden');
+    s2.classList.remove('hidden');
+
+    for(let i = 0; i < 12; i++) {
+        setTimeout(() => createFloatingText(i), i * 500);
+    }
+
+    setTimeout(() => {
+        s2.classList.add('hidden');
+        s3.classList.remove('hidden');
+    }, 6500);
+});
+
+        // OSTATECZNY PREZENT -> FINAŁ
+        btnFinalGift.addEventListener('click', () => {
+            s3.classList.add('hidden');
+            content.classList.add('crazy-shake');
+            document.body.style.background = "radial-gradient(circle at top, #2c0e1a 0%, #0f0f0f 100%)";
+
+            // Uspokój ekran po 3 sekundach
+            setTimeout(() => {
+                content.classList.remove('crazy-shake');
+                content.style.display = 'block';
+            }, 3000);
+
+            // Konfetti
+            var end = Date.now() + (5 * 1000);
+            (function frame() {
+                confetti({ particleCount: 4, angle: 60, spread: 60, origin: { x: 0 }, colors: ['#ff3e81', '#ffffff'] });
+                confetti({ particleCount: 4, angle: 120, spread: 60, origin: { x: 1 }, colors: ['#ff3e81', '#ffffff'] });
+                if (Date.now() < end) { requestAnimationFrame(frame); }
+            }());
+        });
+    </script>
+</body>
+</html>
